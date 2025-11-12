@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus Linearization Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .canvas-container {
+            margin: 30px 0;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            background: white;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 400px;
+        }
+
+        .results {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.2em;
+            color: #764ba2;
+            font-family: 'Courier New', monospace;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box strong {
+            color: #1976d2;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📐 Linearization Calculator</h1>
+        <p class="subtitle">Linear Approximation (Tangent Line Approximation)</p>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="functionSelect">Select a Function:</label>
+                <select id="functionSelect">
+                    <option value="x^2">f(x) = x²</option>
+                    <option value="x^3">f(x) = x³</option>
+                    <option value="sqrt">f(x) = √x</option>
+                    <option value="sin">f(x) = sin(x)</option>
+                    <option value="cos">f(x) = cos(x)</option>
+                    <option value="exp">f(x) = eˣ</option>
+                    <option value="ln">f(x) = ln(x)</option>
+                    <option value="1/x">f(x) = 1/x</option>
+                </select>
+            </div>
+
+            <div class="grid">
+                <div class="input-group">
+                    <label for="pointA">Point of Linearization (a):</label>
+                    <input type="number" id="pointA" value="1" step="0.1">
+                </div>
+
+                <div class="input-group">
+                    <label for="pointX">Evaluate at (x):</label>
+                    <input type="number" id="pointX" value="1.1" step="0.1">
+                </div>
+            </div>
+
+            <button onclick="calculate()">Calculate Linearization</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+
+        <div id="results" style="display: none;" class="results">
+            <h2>Results</h2>
+            
+            <div class="result-item">
+                <div class="result-label">Function at point a: f(a)</div>
+                <div class="result-value" id="fa"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Derivative at point a: f'(a)</div>
+                <div class="result-value" id="fPrimeA"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Linear Approximation: L(x)</div>
+                <div class="result-value" id="linearization"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Actual Value: f(x)</div>
+                <div class="result-value" id="actualValue"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Approximation: L(x)</div>
+                <div class="result-value" id="approxValue"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Error: |f(x) - L(x)|</div>
+                <div class="result-value" id="error"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>Formula:</strong> L(x) = f(a) + f'(a)(x - a)
+                <br><br>
+                The linearization approximates the function near point <strong>a</strong> using its tangent line.
+            </div>
+        </div>
+
+        <div id="errorBox" style="display: none;" class="error"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas resolution
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            calculate();
+        });
+
+        function getFunction(type) {
+            switch(type) {
+                case 'x^2': return {
+                    f: x => x * x,
+                    fPrime: x => 2 * x,
+                    name: 'f(x) = x²'
+                };
+                case 'x^3': return {
+                    f: x => x * x * x,
+                    fPrime: x => 3 * x * x,
+                    name: 'f(x) = x³'
+                };
+                case 'sqrt': return {
+                    f: x => Math.sqrt(x),
+                    fPrime: x => 1 / (2 * Math.sqrt(x)),
+                    name: 'f(x) = √x'
+                };
+                case 'sin': return {
+                    f: x => Math.sin(x),
+                    fPrime: x => Math.cos(x),
+                    name: 'f(x) = sin(x)'
+                };
+                case 'cos': return {
+                    f: x => Math.cos(x),
+                    fPrime: x => -Math.sin(x),
+                    name: 'f(x) = cos(x)'
+                };
+                case 'exp': return {
+                    f: x => Math.exp(x),
+                    fPrime: x => Math.exp(x),
+                    name: 'f(x) = eˣ'
+                };
+                case 'ln': return {
+                    f: x => Math.log(x),
+                    fPrime: x => 1 / x,
+                    name: 'f(x) = ln(x)'
+                };
+                case '1/x': return {
+                    f: x => 1 / x,
+                    fPrime: x => -1 / (x * x),
+                    name: 'f(x) = 1/x'
+                };
+            }
+        }
+
+        function calculate() {
+            const functionType = document.getElementById('functionSelect').value;
+            const a = parseFloat(document.getElementById('pointA').value);
+            const x = parseFloat(document.getElementById('pointX').value);
+
+            const errorBox = document.getElementById('errorBox');
+            const resultsBox = document.getElementById('results');
+
+            // Validation
+            if (isNaN(a) || isNaN(x)) {
+                errorBox.textContent = 'Please enter valid numbers for both points.';
+                errorBox.style.display = 'block';
+                resultsBox.style.display = 'none';
+                return;
+            }
+
+            const func = getFunction(functionType);
+
+            // Check domain restrictions
+            if ((functionType === 'sqrt' || functionType === 'ln') && a <= 0) {
+                errorBox.textContent = `Error: ${func.name} requires a > 0`;
+                errorBox.style.display = 'block';
+                resultsBox.style.display = 'none';
+                return;
+            }
+
+            if (functionType === '1/x' && a === 0) {
+                errorBox.textContent = 'Error: f(x) = 1/x is undefined at x = 0';
+                errorBox.style.display = 'block';
+                resultsBox.style.display = 'none';
+                return;
+            }
+
+            errorBox.style.display = 'none';
+
+            // Calculate values
+            const fa = func.f(a);
+            const fPrimeA = func.fPrime(a);
+            const fx = func.f(x);
+            const Lx = fa + fPrimeA * (x - a);
+            const error = Math.abs(fx - Lx);
+
+            // Display results
+            document.getElementById('fa').textContent = fa.toFixed(6);
+            document.getElementById('fPrimeA').textContent = fPrimeA.toFixed(6);
+            document.getElementById('linearization').textContent = 
+                `L(x) = ${fa.toFixed(4)} + ${fPrimeA.toFixed(4)}(x - ${a})`;
+            document.getElementById('actualValue').textContent = fx.toFixed(6);
+            document.getElementById('approxValue').textContent = Lx.toFixed(6);
+            document.getElementById('error').textContent = error.toFixed(6);
+
+            resultsBox.style.display = 'block';
+
+            // Draw graph
+            drawGraph(func, a, x, fa, fPrimeA);
+        }
+
+        function drawGraph(func, a, x, fa, fPrimeA) {
+            const width = canvas.getBoundingClientRect().width;
+            const height = canvas.getBoundingClientRect().height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Determine graph bounds
+            const range = Math.max(Math.abs(x - a) * 3, 2);
+            const xMin = a - range;
+            const xMax = a + range;
+
+            // Calculate y range
+            let yMin = Infinity;
+            let yMax = -Infinity;
+            for (let i = 0; i <= 100; i++) {
+                const testX = xMin + (xMax - xMin) * i / 100;
+                try {
+                    const y = func.f(testX);
+                    if (isFinite(y)) {
+                        yMin = Math.min(yMin, y);
+                        yMax = Math.max(yMax, y);
+                    }
+                } catch(e) {}
+            }
+
+            const yRange = yMax - yMin;
+            yMin -= yRange * 0.2;
+            yMax += yRange * 0.2;
+
+            // Transformation functions
+            const toCanvasX = (x) => ((x - xMin) / (xMax - xMin)) * width;
+            const toCanvasY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
+
+            // Draw axes
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 1;
+
+            // Y-axis
+            if (xMin <= 0 && xMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(0), 0);
+                ctx.lineTo(toCanvasX(0), height);
+                ctx.stroke();
+            }
+
+            // X-axis
+            if (yMin <= 0 && yMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(0, toCanvasY(0));
+                ctx.lineTo(width, toCanvasY(0));
+                ctx.stroke();
+            }
+
+            // Draw function
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i <= 1000; i++) {
+                const plotX = xMin + (xMax - xMin) * i / 1000;
+                try {
+                    const plotY = func.f(plotX);
+                    if (isFinite(plotY) && plotY >= yMin && plotY <= yMax) {
+                        const canvasX = toCanvasX(plotX);
+                        const canvasY = toCanvasY(plotY);
+                        if (!started) {
+                            ctx.moveTo(canvasX, canvasY);
+                            started = true;
+                        } else {
+                            ctx.lineTo(canvasX, canvasY);
+                        }
+                    } else {
+                        started = false;
+                    }
+                } catch(e) {
+                    started = false;
+                }
+            }
+            ctx.stroke();
+
+            // Draw tangent line (linearization)
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            const tangentY1 = fa + fPrimeA * (xMin - a);
+            const tangentY2 = fa + fPrimeA * (xMax - a);
+            ctx.moveTo(toCanvasX(xMin), toCanvasY(tangentY1));
+            ctx.lineTo(toCanvasX(xMax), toCanvasY(tangentY2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw point a
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(a), toCanvasY(fa), 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw point x
+            ctx.fillStyle = '#51cf66';
+            ctx.beginPath();
+            const fx = func.f(x);
+            ctx.arc(toCanvasX(x), toCanvasY(fx), 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw approximation point
+            const Lx = fa + fPrimeA * (x - a);
+            ctx.fillStyle = '#ffd43b';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(x), toCanvasY(Lx), 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Legend
+            ctx.font = '14px sans-serif';
+            ctx.fillStyle = '#667eea';
+            ctx.fillText('— Function', 10, 20);
+            ctx.fillStyle = '#764ba2';
+            ctx.fillText('- - Tangent Line', 10, 40);
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillText('● Point a', 10, 60);
+            ctx.fillStyle = '#51cf66';
+            ctx.fillText('● Actual f(x)', 10, 80);
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillText('● Approximation L(x)', 10, 100);
+        }
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
